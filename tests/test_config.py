@@ -1,8 +1,4 @@
-"""Settings loading.
-
-Every test here runs in an empty temporary folder with the app's variables
-unset, so your own .env file and shell cannot change the result.
-"""
+"""Settings loading. See `clean_environment` in conftest.py for the setup."""
 
 from pathlib import Path
 
@@ -14,18 +10,13 @@ from app.core.config import Settings
 from app.main import create_app
 
 
-@pytest.fixture(autouse=True)
-def clean_environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.chdir(tmp_path)
-    for field_name in Settings.model_fields:
-        monkeypatch.delenv(field_name.upper(), raising=False)
-
-
 def test_defaults_work_without_any_configuration() -> None:
     settings = Settings()
 
     assert settings.app_name == "fastapi-starter"
     assert settings.environment == "local"
+    assert settings.log_level == "INFO"
+    assert settings.cors_origins == []
 
 
 def test_values_come_from_environment_variables(
@@ -33,11 +24,13 @@ def test_values_come_from_environment_variables(
 ) -> None:
     monkeypatch.setenv("APP_NAME", "orders-api")
     monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("CORS_ORIGINS", '["http://localhost:5173"]')
 
     settings = Settings()
 
     assert settings.app_name == "orders-api"
     assert settings.environment == "production"
+    assert settings.cors_origins == ["http://localhost:5173"]
 
 
 def test_values_come_from_env_file(tmp_path: Path) -> None:
@@ -55,10 +48,20 @@ def test_environment_variable_wins_over_env_file(
     assert Settings().environment == "production"
 
 
-def test_unknown_environment_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("ENVIRONMENT", "prod")
+@pytest.mark.parametrize(
+    ("name", "value"),
+    [
+        ("ENVIRONMENT", "prod"),
+        ("LOG_LEVEL", "LOUD"),
+        ("CORS_ORIGINS", '["*"]'),
+    ],
+)
+def test_bad_values_are_rejected(
+    name: str, value: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv(name, value)
 
-    with pytest.raises(ValidationError, match="environment"):
+    with pytest.raises(ValidationError, match=name.lower()):
         Settings()
 
 
