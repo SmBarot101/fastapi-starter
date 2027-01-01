@@ -1,0 +1,7 @@
+# Everything in requirements.txt, plus the tools used to check the code.
+-r requirements.txt
+
+mypy==2.5.0
+pytest==9.2.0
+pytest-cov==7.1.0
+ruff==0.17.8

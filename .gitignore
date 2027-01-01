@@ -1,0 +1,23 @@
+# Virtual environment
+.venv/
+
+# Local settings (commit .env.example, never .env)
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Tool caches and reports
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store

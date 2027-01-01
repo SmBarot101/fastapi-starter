@@ -1,0 +1,4 @@
+# Packages the app needs at runtime.
+fastapi[standard]==0.170.9
+pydantic==2.14.4
+pydantic-settings==2.16.4

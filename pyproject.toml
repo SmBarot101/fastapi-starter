@@ -1,0 +1,43 @@
+# Tool settings only. Dependencies live in requirements.txt and
+# requirements-dev.txt.
+
+[tool.ruff]
+target-version = "py312"
+line-length = 88
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes: unused imports, undefined names
+    "I",   # import order
+    "B",   # bugbear: common mistakes
+    "C4",  # simpler comprehensions
+    "SIM", # simpler code
+    "UP",  # modern Python syntax
+    "RUF", # ruff's own rules
+]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["app", "tests"]
+strict = true
+plugins = ["pydantic.mypy"]
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+
+[tool.pytest.ini_options]
+# Lets tests import `app` when you run plain `pytest` from the repo root.
+pythonpath = ["."]
+testpaths = ["tests"]
+# Coverage runs every time. Add --no-cov when running a single test file.
+addopts = "--cov --cov-report=term-missing"
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 90
