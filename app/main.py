@@ -4,11 +4,13 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
+from app.api.router import api_router
 from app.api.routes import health
 from app.core.config import Settings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
 from app.core.middleware import REQUEST_ID_HEADER, request_context
+from app.repositories.item_repository import InMemoryItemRepository, ItemRepository
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -24,6 +26,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title=settings.app_name, version=__version__)
     app.state.settings = settings
+    # To use a database, create that version of the repository here instead.
+    item_repository: ItemRepository = InMemoryItemRepository()
+    app.state.item_repository = item_repository
 
     if settings.cors_origins:
         app.add_middleware(
@@ -39,4 +44,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     register_error_handlers(app)
     app.include_router(health.router)
+    app.include_router(api_router)
     return app

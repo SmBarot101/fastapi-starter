@@ -3,6 +3,15 @@
 from pydantic import BaseModel
 
 
+class Page[T](BaseModel):
+    """One page of a list. `total` counts all matches, not just this page."""
+
+    items: list[T]
+    total: int
+    limit: int
+    offset: int
+
+
 class FieldError(BaseModel):
     """One problem in the request, such as `body.price`."""
 
